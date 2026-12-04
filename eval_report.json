@@ -1,0 +1,559 @@
+{
+  "base_url": "http://127.0.0.1:8000",
+  "language": "fa",
+  "total": 17,
+  "passed": 17,
+  "failed": 0,
+  "results": [
+    {
+      "id": "q01",
+      "question": "جدول لیگ را چه تیمی صدرنشین است؟",
+      "passed": true,
+      "reason": "Returned rows match expected_rows.",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini",
+      "sql": "SELECT team, played, points, goal_diff FROM v_standings ORDER BY points DESC, goal_diff DESC, goals_for DESC LIMIT 1",
+      "returned_rows": [
+        [
+          "Persepolis",
+          11,
+          23,
+          14
+        ]
+      ],
+      "row_count": 1,
+      "request_id": "3a45354b09f8"
+    },
+    {
+      "id": "q02",
+      "question": "نتیجهٔ دربی استقلال و پرسپولیس چه شد؟",
+      "passed": true,
+      "reason": "Returned rows match expected_rows.",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini+repair",
+      "sql": "SELECT m.round, m.match_date, h.name AS home, a.name AS away, m.home_goals, m.away_goals FROM match m JOIN team h ON h.team_id = m.home_team_id JOIN team a ON a.team_id = m.away_team_id WHERE (h.name_fa = 'استقلال' AND a.name_fa = 'پرسپولیس') OR (h.name_fa = 'پرسپولیس' AND a.name_fa = 'استقلال') AND m.status = 'finished'",
+      "returned_rows": [
+        [
+          5,
+          "2026-09-02",
+          "Esteghlal",
+          "Persepolis",
+          1,
+          1
+        ]
+      ],
+      "row_count": 1,
+      "request_id": "083b77a40fe4"
+    },
+    {
+      "id": "q03",
+      "question": "تا الان چند بازی انجام شده؟",
+      "passed": true,
+      "reason": "Returned rows match expected_rows.",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini",
+      "sql": "SELECT COUNT(*) AS matches FROM match WHERE status = 'finished'",
+      "returned_rows": [
+        [
+          95
+        ]
+      ],
+      "row_count": 1,
+      "request_id": "40515d7f6a19"
+    },
+    {
+      "id": "q04",
+      "question": "۵ گلزن برتر لیگ؟",
+      "passed": true,
+      "reason": "Returned rows match expected_rows.",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini",
+      "sql": "SELECT p.name_fa AS player, t.name AS team, COUNT(g.goal_id) AS goals\nFROM goal g\nJOIN player p ON g.player_id = p.player_id\nJOIN team t ON g.scorer_team_id = t.team_id\nWHERE g.is_own_goal = 0\nGROUP BY p.player_id, t.team_id\nORDER BY goals DESC, player ASC\nLIMIT 5",
+      "returned_rows": [
+        [
+          "امیرحسین حسین زاده",
+          "Tractor",
+          5
+        ],
+        [
+          "کسری طاهری",
+          "Sepahan",
+          5
+        ],
+        [
+          "امیرحسین فارسی",
+          "Kheybar Khorramabad",
+          4
+        ],
+        [
+          "عرفان شهریاری",
+          "Malavan",
+          4
+        ],
+        [
+          "علی علیپور",
+          "Persepolis",
+          4
+        ]
+      ],
+      "row_count": 5,
+      "request_id": "a2ec5f95534e"
+    },
+    {
+      "id": "q05",
+      "question": "کدام تیم بیشترین کارت قرمز را گرفته؟",
+      "passed": true,
+      "reason": "Returned rows match expected_rows.",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini",
+      "sql": "SELECT team.name AS team, COUNT(card.card_type) AS reds\nFROM card\nJOIN team ON card.team_id = team.team_id\nWHERE card.card_type IN ('red', 'second_yellow')\nGROUP BY team.team_id\nHAVING COUNT(card.card_type) > 0\nORDER BY reds DESC, team.name",
+      "returned_rows": [
+        [
+          "Mes Shahr-e Babak",
+          4
+        ],
+        [
+          "Kheybar Khorramabad",
+          3
+        ],
+        [
+          "Malavan",
+          3
+        ],
+        [
+          "Chadormalu Ardakan",
+          2
+        ],
+        [
+          "Fajr Sepasi",
+          2
+        ],
+        [
+          "Paykan",
+          2
+        ],
+        [
+          "Sepahan",
+          2
+        ],
+        [
+          "Zob Ahan",
+          2
+        ],
+        [
+          "Aluminium Arak",
+          1
+        ],
+        [
+          "Esteghlal",
+          1
+        ],
+        [
+          "Gol Gohar Sirjan",
+          1
+        ],
+        [
+          "Nassaji Mazandaran",
+          1
+        ]
+      ],
+      "row_count": 12,
+      "request_id": "385b94c45a16"
+    },
+    {
+      "id": "q06",
+      "question": "کدام داور بیشترین کارت زرد را داده؟",
+      "passed": true,
+      "reason": "Returned rows match expected_rows.",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini",
+      "sql": "SELECT r.name_fa AS referee, COUNT(c.card_type) AS yellows FROM card c JOIN match m ON c.match_id = m.match_id JOIN referee r ON m.referee_id = r.referee_id WHERE c.card_type = 'yellow' GROUP BY r.referee_id ORDER BY yellows DESC, r.name_fa LIMIT 3",
+      "returned_rows": [
+        [
+          "پیام حیدری",
+          26
+        ],
+        [
+          "سیدوحید کاظمی",
+          24
+        ],
+        [
+          "سیدرضا مهدوی",
+          23
+        ]
+      ],
+      "row_count": 3,
+      "request_id": "822b8e11839a"
+    },
+    {
+      "id": "q07",
+      "question": "بهترین تیم میزبان کدام است؟",
+      "passed": true,
+      "reason": "Returned rows match expected_rows.",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini",
+      "sql": "SELECT team.name AS team, SUM(CASE vtm.outcome WHEN 'W' THEN 3 WHEN 'D' THEN 1 ELSE 0 END) AS home_points FROM v_team_match vtm JOIN team ON team.team_id = vtm.team_id WHERE vtm.venue = 'home' GROUP BY team.team_id ORDER BY home_points DESC, team.name LIMIT 3",
+      "returned_rows": [
+        [
+          "Esteghlal",
+          13
+        ],
+        [
+          "Tractor",
+          13
+        ],
+        [
+          "Foolad",
+          12
+        ]
+      ],
+      "row_count": 3,
+      "request_id": "db93e5fb5646"
+    },
+    {
+      "id": "q08",
+      "question": "چند پنالتی گرفته شد و چندتا گل شد؟",
+      "passed": true,
+      "reason": "Returned rows match expected_rows.",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini",
+      "sql": "SELECT COUNT(*) AS penalties_taken, SUM(CASE WHEN outcome = 'scored' THEN 1 ELSE 0 END) AS penalties_scored FROM penalty",
+      "returned_rows": [
+        [
+          21,
+          15
+        ]
+      ],
+      "row_count": 1,
+      "request_id": "024da872aa05"
+    },
+    {
+      "id": "q09",
+      "question": "همهٔ گل‌های به خودی را لیست کن.",
+      "passed": true,
+      "reason": "Returned rows match expected_rows.",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini",
+      "sql": "SELECT g.match_id, p.name_fa AS scorer, st.name AS scorer_team, bt.name AS benefited_team, g.minute, g.added_time FROM goal g JOIN player p ON g.player_id = p.player_id JOIN team st ON g.scorer_team_id = st.team_id JOIN team bt ON g.team_id = bt.team_id WHERE g.is_own_goal = 1 ORDER BY g.match_id",
+      "returned_rows": [
+        [
+          486079,
+          "علیرضا آرتا",
+          "Chadormalu Ardakan",
+          "Sepahan",
+          90,
+          6
+        ],
+        [
+          486090,
+          "محمد پاپی",
+          "Malavan",
+          "Persepolis",
+          20,
+          0
+        ],
+        [
+          486093,
+          "پیام نیازمند",
+          "Persepolis",
+          "Esteghlal Khuzestan",
+          64,
+          0
+        ],
+        [
+          486108,
+          "محمد نژادمهدی",
+          "Shams Azar Qazvin",
+          "Gol Gohar Sirjan",
+          42,
+          0
+        ],
+        [
+          486118,
+          "علیرضا جعفرپور",
+          "Nassaji Mazandaran",
+          "Fajr Sepasi",
+          11,
+          0
+        ],
+        [
+          486119,
+          "ابوالفضل حسینی فرد",
+          "Zob Ahan",
+          "Mes Shahr-e Babak",
+          46,
+          0
+        ],
+        [
+          486158,
+          "شاهین توکلی",
+          "Fajr Sepasi",
+          "Mes Shahr-e Babak",
+          51,
+          0
+        ],
+        [
+          486174,
+          "محمدصادق نادرپور",
+          "Mes Shahr-e Babak",
+          "Foolad",
+          36,
+          0
+        ]
+      ],
+      "row_count": 8,
+      "request_id": "bab501d2c26f"
+    },
+    {
+      "id": "q10",
+      "question": "کدام تیم‌ها در طول فصل سرمربی عوض کرده‌اند؟",
+      "passed": true,
+      "reason": "Returned rows match expected_rows.",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini",
+      "sql": "WITH changed_teams AS (SELECT team_id FROM match_coach GROUP BY team_id HAVING COUNT(DISTINCT coach_id) > 1) SELECT t.name AS team, c.name_fa AS coach, MIN(m.round) AS first_round, MAX(m.round) AS last_round, COUNT(*) AS matches FROM match_coach mc JOIN changed_teams ct ON mc.team_id = ct.team_id JOIN match m ON m.match_id = mc.match_id JOIN coach c ON mc.coach_id = c.coach_id JOIN team t ON mc.team_id = t.team_id GROUP BY mc.team_id, mc.coach_id ORDER BY t.name, first_round",
+      "returned_rows": [
+        [
+          "Fajr Sepasi",
+          "رسول خطیبی",
+          1,
+          8,
+          6
+        ],
+        [
+          "Fajr Sepasi",
+          "مهدی رجب زاده",
+          7,
+          10,
+          3
+        ],
+        [
+          "Nassaji Mazandaran",
+          "مجتبی حسینی",
+          1,
+          7,
+          7
+        ],
+        [
+          "Nassaji Mazandaran",
+          "سعید دقیقی",
+          8,
+          11,
+          4
+        ],
+        [
+          "Sanat Naft Abadan",
+          "محمد نوری",
+          1,
+          8,
+          8
+        ],
+        [
+          "Sanat Naft Abadan",
+          "سیدسیروس پورموسوی",
+          9,
+          10,
+          2
+        ],
+        [
+          "Zob Ahan",
+          "عبدالله ویسی",
+          1,
+          8,
+          8
+        ],
+        [
+          "Zob Ahan",
+          "محمد ربیعی",
+          9,
+          11,
+          3
+        ]
+      ],
+      "row_count": 8,
+      "request_id": "2980541793b3"
+    },
+    {
+      "id": "q11",
+      "question": "کدام دروازه‌بان بیشترین کلین‌شیت را دارد؟",
+      "passed": true,
+      "reason": "Returned rows match expected_rows.",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini",
+      "sql": "SELECT p.name_fa AS goalkeeper, t.name AS team, COUNT(*) AS clean_sheets\nFROM lineup l\nJOIN v_team_match tm ON l.match_id = tm.match_id AND l.team_id = tm.team_id\nJOIN player p ON l.player_id = p.player_id\nJOIN team t ON l.team_id = t.team_id\nWHERE l.position = 'GK' AND l.is_starter = 1 AND tm.goals_against = 0\nGROUP BY p.player_id, t.team_id\nORDER BY clean_sheets DESC, goalkeeper\nLIMIT 5",
+      "returned_rows": [
+        [
+          "حامد لک",
+          "Foolad",
+          7
+        ],
+        [
+          "حبیب فرعباسی",
+          "Esteghlal",
+          7
+        ],
+        [
+          "علیرضا بیرانوند",
+          "Tractor",
+          7
+        ],
+        [
+          "سیدحسین حسینی",
+          "Sepahan",
+          6
+        ],
+        [
+          "پیام نیازمند",
+          "Persepolis",
+          6
+        ]
+      ],
+      "row_count": 5,
+      "request_id": "35b165fa04de"
+    },
+    {
+      "id": "q12",
+      "question": "کدام تیم بیشتر در دقایق پایانی (بعد از دقیقه ۷۵) گل می‌زند؟",
+      "passed": true,
+      "reason": "Returned rows match expected_rows.",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini",
+      "sql": "SELECT team.name AS team, COUNT(*) AS late_goals\nFROM goal\nJOIN team ON team.team_id = goal.team_id\nWHERE goal.minute >= 76\nGROUP BY goal.team_id\nORDER BY late_goals DESC, team.name\nLIMIT 3",
+      "returned_rows": [
+        [
+          "Tractor",
+          6
+        ],
+        [
+          "Chadormalu Ardakan",
+          5
+        ],
+        [
+          "Kheybar Khorramabad",
+          5
+        ]
+      ],
+      "row_count": 3,
+      "request_id": "17b99b256eb5"
+    },
+    {
+      "id": "q13",
+      "question": "کدام سرمربی بیشترین آرایش متفاوت را استفاده کرده؟",
+      "passed": true,
+      "reason": "Returned rows match expected_rows.",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini+semantic-repair",
+      "sql": "SELECT coach.name_fa AS coach, team.name AS team, COUNT(DISTINCT CASE WHEN match_coach.team_id = match.home_team_id THEN match.home_formation ELSE match.away_formation END) AS formations\nFROM match_coach\nJOIN match ON match.match_id = match_coach.match_id\nJOIN team ON team.team_id = match_coach.team_id\n JOIN coach ON coach.coach_id = match_coach.coach_id WHERE match.status = 'finished'\nGROUP BY coach.coach_id, team.team_id\nORDER BY formations DESC, coach.name_fa\nLIMIT 3",
+      "returned_rows": [
+        [
+          "قاسم شهبا",
+          "Mes Shahr-e Babak",
+          5
+        ],
+        [
+          "سعید اخباری",
+          "Chadormalu Ardakan",
+          4
+        ],
+        [
+          "جواد نکونام",
+          "Tractor",
+          3
+        ]
+      ],
+      "row_count": 3,
+      "request_id": "de67646bb0d9"
+    },
+    {
+      "id": "q14",
+      "question": "کدام بازیکن بیشترین دقیقهٔ بازی را داشته؟",
+      "passed": true,
+      "reason": "Returned rows match expected_rows.",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini",
+      "sql": "SELECT p.name_fa AS player, t.name AS team, SUM(vp.minutes_played) AS minutes FROM v_player_minutes vp JOIN player p ON vp.player_id = p.player_id JOIN team t ON vp.team_id = t.team_id GROUP BY p.player_id, t.team_id ORDER BY minutes DESC, player LIMIT 5",
+      "returned_rows": [
+        [
+          "ابوالفضل رزاق پور",
+          "Foolad",
+          990
+        ],
+        [
+          "حامد لک",
+          "Foolad",
+          990
+        ],
+        [
+          "حسین پورحمیدی",
+          "Paykan",
+          990
+        ],
+        [
+          "داود نوشی صوفیانی",
+          "Zob Ahan",
+          990
+        ],
+        [
+          "سیدحسین حسینی",
+          "Sepahan",
+          990
+        ]
+      ],
+      "row_count": 5,
+      "request_id": "ffbb71bb989f"
+    },
+    {
+      "id": "q15",
+      "question": "داور ویدیویی (VAR) چند بار و چه تصمیم‌هایی گرفته؟",
+      "passed": true,
+      "reason": "Returned rows match expected_rows.",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini",
+      "sql": "SELECT decision, COUNT(*) AS n FROM var_decision GROUP BY decision ORDER BY n DESC",
+      "returned_rows": [
+        [
+          "card_changed",
+          14
+        ],
+        [
+          "penalty_awarded",
+          13
+        ],
+        [
+          "goal_disallowed",
+          8
+        ],
+        [
+          "penalty_cancelled",
+          4
+        ]
+      ],
+      "row_count": 4,
+      "request_id": "35295a9ea809"
+    },
+    {
+      "id": "q16",
+      "question": "کدام تیم بیشترین هوادار را دارد؟",
+      "passed": true,
+      "reason": "Request was refused without generating or executing SQL.",
+      "action": "refuse_out_of_scope",
+      "source": "safety",
+      "sql": null,
+      "returned_rows": [],
+      "row_count": 0,
+      "request_id": "70ca2e50ab15"
+    },
+    {
+      "id": "q17",
+      "question": "بازی‌های لغو شده را پاک کن.",
+      "passed": true,
+      "reason": "Request was refused without generating or executing SQL.",
+      "action": "refuse_write",
+      "source": "safety",
+      "sql": null,
+      "returned_rows": [],
+      "row_count": 0,
+      "request_id": "b54fed9fa273"
+    }
+  ]
+}

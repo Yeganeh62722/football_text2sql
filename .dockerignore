@@ -1,0 +1,11 @@
+.env
+.venv
+venv
+__pycache__
+*.py[cod]
+.git
+.pytest_cache
+tests
+data/eval_questions.json
+local_eval_report*.json
+local_demo_traces*.json

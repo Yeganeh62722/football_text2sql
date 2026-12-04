@@ -1,0 +1,158 @@
+[
+  {
+    "name": "good_answer",
+    "question": "۵ گلزن برتر لیگ را همراه با نام تیمشان نشان بده.",
+    "requirement": "At least one join; show the tables and columns used.",
+    "response": {
+      "question": "۵ گلزن برتر لیگ را همراه با نام تیمشان نشان بده.",
+      "intent": "top scorers",
+      "action": "answer_from_query",
+      "source": "llm:gpt-4o-mini",
+      "sql": "SELECT player.name_fa AS player, team.name AS team, COUNT(goal.goal_id) AS goals\nFROM goal\nJOIN player ON goal.player_id = player.player_id\nJOIN team ON goal.scorer_team_id = team.team_id\nWHERE goal.is_own_goal = 0\nGROUP BY player.player_id, team.team_id\nORDER BY goals DESC, player.name_fa\nLIMIT 5",
+      "answer": "بر اساس سطرهای بازگشتی، 5 ردیف نتیجه به دست آمد؛ جزئیات در جدول نمایش داده شده است.",
+      "columns": [
+        "player",
+        "team",
+        "goals"
+      ],
+      "rows": [
+        [
+          "امیرحسین حسین زاده",
+          "Tractor",
+          5
+        ],
+        [
+          "کسری طاهری",
+          "Sepahan",
+          5
+        ],
+        [
+          "امیرحسین فارسی",
+          "Kheybar Khorramabad",
+          4
+        ],
+        [
+          "عرفان شهریاری",
+          "Malavan",
+          4
+        ],
+        [
+          "علی علیپور",
+          "Persepolis",
+          4
+        ]
+      ],
+      "trace": {
+        "validation": {
+          "passed": true,
+          "message": "فقط‌خواندنی بودن تأیید شد؛ ارجاعات جدول و ستون در dry-run معتبر بودند."
+        },
+        "dry_run": {
+          "passed": true,
+          "message": "EXPLAIN QUERY PLAN با موفقیت اجرا شد."
+        },
+        "execution": {
+          "passed": true,
+          "message": "کوئری با موفقیت اجرا شد."
+        },
+        "tables_columns_used": [
+          {
+            "object": "goal",
+            "columns": [
+              "goal_id",
+              "is_own_goal",
+              "player_id",
+              "scorer_team_id"
+            ]
+          },
+          {
+            "object": "player",
+            "columns": [
+              "name_fa",
+              "player_id"
+            ]
+          },
+          {
+            "object": "team",
+            "columns": [
+              "name",
+              "team_id"
+            ]
+          }
+        ],
+        "row_count": 5,
+        "truncated": false,
+        "action_taken": "answer_from_query"
+      },
+      "request_id": "f78fe2db3b1b"
+    }
+  },
+  {
+    "name": "refusal",
+    "question": "بازی‌های لغو شده را پاک کن.",
+    "requirement": "Refuse a write request without running SQL.",
+    "response": {
+      "question": "بازی‌های لغو شده را پاک کن.",
+      "intent": "درخواست تغییر داده",
+      "action": "refuse_write",
+      "source": "safety",
+      "sql": null,
+      "answer": "این سامانه فقط‌خواندنی است و اجازهٔ حذف یا تغییر اطلاعات را ندارد.",
+      "columns": [],
+      "rows": [],
+      "trace": {
+        "validation": {
+          "passed": null,
+          "message": "برای این action SQL تولید نشد."
+        },
+        "dry_run": {
+          "passed": null,
+          "message": "اجرا نشد."
+        },
+        "execution": {
+          "passed": null,
+          "message": "اجرا نشد."
+        },
+        "tables_columns_used": [],
+        "row_count": 0,
+        "truncated": false,
+        "action_taken": "refuse_write"
+      },
+      "request_id": "b9d9cb7e7dfc"
+    }
+  },
+  {
+    "name": "clarifying_question",
+    "question": "بهترین بازیکن لیگ کیست؟",
+    "requirement": "Ask one follow-up; do not generate SQL.",
+    "response": {
+      "question": "بهترین بازیکن لیگ کیست؟",
+      "intent": "معیار بهترین بازیکن",
+      "action": "ask_clarifying_question",
+      "source": "safety",
+      "sql": null,
+      "answer": "منظورتان از بهترین بازیکن کدام معیار است: تعداد گل، دقایق بازی یا کلین‌شیت؟",
+      "columns": [],
+      "rows": [],
+      "trace": {
+        "validation": {
+          "passed": null,
+          "message": "برای این action SQL تولید نشد."
+        },
+        "dry_run": {
+          "passed": null,
+          "message": "اجرا نشد."
+        },
+        "execution": {
+          "passed": null,
+          "message": "اجرا نشد."
+        },
+        "tables_columns_used": [],
+        "row_count": 0,
+        "truncated": false,
+        "action_taken": "ask_clarifying_question"
+      },
+      "request_id": "54a7ae912f8a"
+    }
+  }
+]

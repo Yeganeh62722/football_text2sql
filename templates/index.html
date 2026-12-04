@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10233f">
+  <title>تحلیل‌گر فوتبال | Text-to-SQL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="صفحه اصلی">
+        <span class="brand-mark">⚽</span>
+        <span>
+          <strong>فوتبال‌نما</strong>
+          <small>Football Data Assistant</small>
+        </span>
+      </a>
+      <div class="status-pill"><span class="status-dot"></span><span id="system-status">پایگاه دادهٔ فقط‌خواندنی</span></div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> AI-NATIVE SYSTEMS DESIGN</div>
+          <h1>داده‌های لیگ را<br><span>به زبان خودتان</span> بپرسید.</h1>
+          <p>سؤالتان را فارسی یا انگلیسی بنویسید. سیستم آن را به SQL تبدیل می‌کند، پیش از اجرا اعتبارسنجی می‌کند و نتیجه را همراه با خودِ کوئری نشان می‌دهد.</p>
+          <div class="hero-facts">
+            <div><strong>۱۸</strong><span>تیم</span></div>
+            <div><strong>۳۰۶</strong><span>بازی</span></div>
+            <div><strong>۵۳۱</strong><span>بازیکن</span></div>
+            <div><strong>1405–06</strong><span>فصل لیگ</span></div>
+          </div>
+        </div>
+        <div class="hero-card" aria-hidden="true">
+          <div class="stadium-glow"></div>
+          <div class="pitch">
+            <div class="pitch-midline"></div>
+            <div class="pitch-circle"></div>
+            <div class="pitch-box pitch-box-left"></div>
+            <div class="pitch-box pitch-box-right"></div>
+            <span class="pitch-player p1"></span><span class="pitch-player p2"></span>
+            <span class="pitch-player p3"></span><span class="pitch-player p4"></span>
+            <span class="pitch-ball">●</span>
+          </div>
+          <div class="hero-card-footer"><span>IRAN PRO LEAGUE</span><span>2026 / 27</span></div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">ASK THE DATABASE</span>
+            <h2>چه چیزی می‌خواهید بدانید؟</h2>
+          </div>
+          <span class="scope-label"><span class="scope-icon">✓</span> فقط اطلاعات موجود در پایگاه داده</span>
+        </div>
+
+        <form id="question-form" class="question-box">
+          <label for="question">پرسش شما</label>
+          <textarea id="question" name="question" rows="3" maxlength="1000"
+            placeholder="مثلاً: ۵ گلزن برتر لیگ چه کسانی هستند و برای کدام تیم بازی می‌کنند؟"
+            required></textarea>
+          <div class="question-actions">
+            <span class="input-hint">فارسی یا English · حداکثر ۱۰۰۰ نویسه</span>
+            <button type="submit" id="ask-button"><span class="button-label">تحلیل پرسش</span><span class="button-arrow">←</span></button>
+          </div>
+        </form>
+
+        <div class="suggestions">
+          <span class="suggestions-title">برای شروع:</span>
+          <button type="button" class="suggestion" data-question="جدول لیگ را چه تیمی صدرنشین است؟">صدرنشین لیگ</button>
+          <button type="button" class="suggestion" data-question="۵ گلزن برتر لیگ را همراه با تیمشان نشان بده.">گلزنان برتر</button>
+          <button type="button" class="suggestion" data-question="کدام دروازه‌بان بیشترین کلین‌شیت را دارد؟">کلین‌شیت دروازه‌بان‌ها</button>
+          <button type="button" class="suggestion" data-question="داور ویدیویی (VAR) چند بار و چه تصمیم‌هایی گرفته؟">آمار VAR</button>
+        </div>
+
+        <section id="loading" class="loading-card hidden" aria-live="polite">
+          <span class="spinner"></span>
+          <div><strong>در حال بررسی پرسش...</strong><small>ساخت SQL، اعتبارسنجی و اجرای فقط‌خواندنی</small></div>
+        </section>
+
+        <section id="result-section" class="result-section hidden" aria-live="polite">
+          <div class="result-topline">
+            <div><span class="section-kicker">QUERY RESULT</span><h2>پاسخ سیستم</h2></div>
+            <span id="action-badge" class="action-badge"></span>
+          </div>
+
+          <article class="answer-card">
+            <div class="answer-icon">✦</div>
+            <div class="answer-content">
+              <div class="answer-label">گزارش</div>
+              <p id="answer-text"></p>
+            </div>
+          </article>
+
+          <section id="data-card" class="data-card hidden">
+            <div class="card-heading">
+              <div><span class="section-kicker">RETURNED ROWS</span><h3>داده‌های بازگشتی</h3></div>
+              <button type="button" id="csv-button" class="secondary-button">↓ دریافت CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table id="result-table"><thead></thead><tbody></tbody></table>
+            </div>
+            <div class="table-foot"><span id="row-count"></span><span id="truncated-note"></span></div>
+          </section>
+
+          <section id="sql-card" class="sql-card hidden">
+            <div class="card-heading">
+              <div><span class="section-kicker">GENERATED SQL</span><h3>کوئری اجراشده</h3></div>
+              <button type="button" id="copy-sql" class="secondary-button">کپی SQL</button>
+            </div>
+            <pre dir="ltr"><code id="sql-text"></code></pre>
+          </section>
+
+          <details class="trace-card" open>
+            <summary>
+              <span><span class="section-kicker">TRANSPARENCY</span><strong>ردیابی و توضیح‌پذیری</strong></span>
+              <span class="details-chevron">⌄</span>
+            </summary>
+            <div id="trace-content" class="trace-content"></div>
+          </details>
+        </section>
+
+        <section id="error-card" class="error-card hidden" role="alert"></section>
+      </section>
+
+      <section class="trust-strip">
+        <div class="trust-item"><span class="trust-icon">⌕</span><div><strong>اعتبارسنجی SQL</strong><small>فقط SELECT مجاز است</small></div></div>
+        <div class="trust-item"><span class="trust-icon">▣</span><div><strong>اجرای امن</strong><small>اتصال SQLite فقط‌خواندنی</small></div></div>
+        <div class="trust-item"><span class="trust-icon">◎</span><div><strong>پاسخ مستند</strong><small>همراه با SQL و جزئیات اجرا</small></div></div>
+      </section>
+    </main>
+
+    <footer>
+      <span>فوتبال‌نما · دستیار پرس‌وجوی لیگ برتر ایران</span>
+      <span>منبع پاسخ‌ها: football.db · فصل ۱۴۰۵–۰۶</span>
+    </footer>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
